@@ -47,6 +47,16 @@ client.chat.get("chat-uuid")
 client.chat.cancel("chat-uuid")
 ```
 
+Create independent branch runs with `client.chat.create(question, ontology_branch_id="branch-uuid")`
+or `client.chat.stream(question, ontology_branch_id="branch-uuid")`. File uploads accept the same
+option. The server must support branch selection through the v2 API; deploy that server version
+before using this option. Older servers can ignore unknown fields and run on main.
+
+Branches must be enabled for the organization, and the API key owner must have access to the
+open branch. Omit `ontology_branch_id` or send an empty string to start on main. To continue a chat,
+pass `chat_id` without a branch selector; the chat keeps its saved branch and history. Built-in
+branch schedules and Feed delivery stay disabled.
+
 ### Connectors
 
 `config` is the connector configuration as documented by `types()` — `connector_type`

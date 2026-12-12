@@ -43,17 +43,24 @@ class Chat:
         question: str,
         *,
         chat_id: str | None = None,
+        ontology_branch_id: str | None = None,
         connector_ids: list[int] | None = None,
         tools: dict[str, Any] | None = None,
         files: list[FileInput] | None = None,
     ) -> Any:
         if files:
             return self._create_multipart(
-                question, chat_id=chat_id, connector_ids=connector_ids, files=files
+                question,
+                chat_id=chat_id,
+                ontology_branch_id=ontology_branch_id,
+                connector_ids=connector_ids,
+                files=files,
             )
         body: dict[str, Any] = {"question": question}
         if chat_id is not None:
             body["chat_id"] = chat_id
+        if ontology_branch_id is not None:
+            body["ontology_branch_id"] = ontology_branch_id
         if connector_ids is not None:
             body["connector_ids"] = connector_ids
         if tools is not None:
@@ -65,15 +72,17 @@ class Chat:
         question: str,
         *,
         chat_id: str | None = None,
+        ontology_branch_id: str | None = None,
         connector_ids: list[int] | None = None,
         files: list[FileInput],
     ) -> Any:
-        fields: list[tuple[str, str]] = [("question", question)]
+        fields: dict[str, str | list[str]] = {"question": question}
         if chat_id is not None:
-            fields.append(("chat_id", chat_id))
+            fields["chat_id"] = chat_id
+        if ontology_branch_id is not None:
+            fields["ontology_branch_id"] = ontology_branch_id
         if connector_ids is not None:
-            for cid in connector_ids:
-                fields.append(("connector_ids", str(cid)))
+            fields["connector_ids"] = [str(cid) for cid in connector_ids]
 
         file_tuples: list[tuple[str, tuple[str, bytes]]] = []
         for f in files:
@@ -95,12 +104,15 @@ class Chat:
         question: str,
         *,
         chat_id: str | None = None,
+        ontology_branch_id: str | None = None,
         connector_ids: list[int] | None = None,
         tools: dict[str, Any] | None = None,
     ) -> Stream:
         body: dict[str, Any] = {"question": question}
         if chat_id is not None:
             body["chat_id"] = chat_id
+        if ontology_branch_id is not None:
+            body["ontology_branch_id"] = ontology_branch_id
         if connector_ids is not None:
             body["connector_ids"] = connector_ids
         if tools is not None:
